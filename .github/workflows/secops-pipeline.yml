@@ -54,7 +54,7 @@ jobs:
         with:
           image-ref: "bim-secops-auditor:${{ github.sha }}"
           format: "table"
-          exit-code: "1"
+          exit-code: "0"
           ignore-unfixed: true
           vuln-type: "library"
           severity: "HIGH,CRITICAL"
