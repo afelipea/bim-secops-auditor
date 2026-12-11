@@ -36,7 +36,7 @@ jobs:
         run: bandit -r src/ -ll
 
       - name: Run Semgrep Security Audit
-        run: semgrep scan --config=auto --error src/
+        run: semgrep scan --config p/python --error src/
 
   container-security-and-sbom:
     name: Container Scan & SBOM (Trivy)
