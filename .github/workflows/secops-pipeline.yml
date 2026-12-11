@@ -49,14 +49,10 @@ jobs:
       - name: Build Docker image
         run: docker build -t bim-secops-auditor:${{ github.sha }} .
 
-      - name: Install Trivy CLI
-        uses: aquasecurity/setup-trivy@v0.2.5
-
-      - name: Run Trivy Vulnerability Audit (Libraries)
-        run: trivy image --scanners vuln --vuln-type library --severity HIGH,CRITICAL --exit-code 0 bim-secops-auditor:${{ github.sha }}
-
-      - name: Generate CycloneDX SBOM
-        run: trivy image --format cyclonedx --output sbom-cyclonedx.json bim-secops-auditor:${{ github.sha }}
+      - name: Run Trivy Vulnerability Audit & CycloneDX SBOM
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd):/output aquasec/trivy:latest image --scanners vuln --vuln-type library --severity HIGH,CRITICAL --exit-code 0 bim-secops-auditor:${{ github.sha }}
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd):/output aquasec/trivy:latest image --format cyclonedx --output /output/sbom-cyclonedx.json bim-secops-auditor:${{ github.sha }}
 
       - name: Upload SBOM Artifact
         uses: actions/upload-artifact@v4
